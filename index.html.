@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Охотник" />
+  <meta name="theme-color" content="#6C5CE7" />
+  <title>Охотник за окнами</title>
+  <style>
+    :root {
+      --bg: #F5F6FF;
+      --surface: #FFFFFF;
+      --text: #1B1D2E;
+      --muted: #6E7391;
+      --violet: #6C5CE7;
+      --pink: #FF4D79;
+      --orange: #FF9F1C;
+      --emerald: #00C896;
+      --cyan: #00B4D8;
+      --border: #E7E9F8;
+      --shadow: 0 12px 30px rgba(108, 92, 231, 0.12);
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(108, 92, 231, 0.16), transparent 40%),
+        radial-gradient(circle at 95% 12%, rgba(255, 77, 121, 0.14), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: env(safe-area-inset-top) 0 calc(28px + env(safe-area-inset-bottom));
+    }
+
+    .app {
+      max-width: 430px;
+      margin: 0 auto;
+      padding: 16px 16px 40px;
+    }
+
+    /* Header & Daily Progress */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--violet), var(--pink));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 20px;
+      box-shadow: 0 8px 18px rgba(255, 77, 121, 0.28);
+    }
+
+    .brand h1 {
+      font-size: 19px;
+      margin: 0;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 18px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 0.15s ease;
+    }
+
+    .icon-btn:active { transform: scale(0.92); }
+
+    .stats-card {
+      background: linear-gradient(135deg, #6C5CE7 0%, #8E54E9 55%, #FF4D79 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 14px 32px rgba(108, 92, 231, 0.28);
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+
+    .stats-main {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .stats-main span {
+      font-size: 14px;
+      font-weight: 600;
+      opacity: 0.9;
+    }
+
+    .streak-pill {
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(8px);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .daily-bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.24);
+      overflow: hidden;
+    }
+
+    .daily-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #FFE066, #00F5B8);
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .daily-bar-caption {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      margin-top: 6px;
+      opacity: 0.92;
+      font-weight: 600;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #EAEBF9;
+      padding: 5px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--violet);
+      box-shadow: 0 4px 12px rgba(27, 29, 46, 0.08);
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+
+    .section-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--muted);
+      font-weight: 800;
+      margin: 0 0 12px;
+    }
+
+    /* Custom Window Picker */
+    .window-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .step-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: #F9FAFF;
+      color: var(--violet);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .step-btn:active { transform: scale(0.94); }
+
+    .window-input-wrap {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 6px;
+      flex: 1;
+      background: linear-gradient(135deg, rgba(108, 92, 231, 0.08), rgba(255, 77, 121, 0.08));
+      padding: 8px 12px;
+      border-radius: 16px;
+    }
+
+    .window-input {
+      width: 66px;
+      border: none;
+      background: transparent;
+      text-align: center;
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--violet);
+      outline: none;
+    }
+
+    .window-unit {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--pink);
+      height: 8px;
+      margin: 6px 0 12px;
+      cursor: pointer;
+    }
+
+    .quick-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      border: 1.5px solid var(--border);
+      background: #FAFBFD;
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill.active {
+      background: linear-gradient(135deg, var(--violet), var(--pink));
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 5px 14px rgba(108, 92, 231, 0.25);
+    }
+
+    /* Active Task Card */
+    .task-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .subject-badge {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .time-badge {
+      background: #FFF3D6;
+      color: #C77700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .task-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0 0 12px;
+      line-height: 1.25;
+    }
+
+    /* Timer Ring */
+    .timer-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 8px 0 16px;
+      padding: 14px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #F8F9FF 0%, #FFF7FA 100%);
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 164px;
+      height: 164px;
+      display: grid;
+      place-items: center;
+    }
+
+    .ring-svg {
+      transform: rotate(-90deg);
+      width: 164px;
+      height: 164px;
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: #E9ECFA;
+      stroke-width: 12;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke: url(#timerGrad);
+      stroke-width: 12;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.4s linear;
+    }
+
+    .timer-display {
+      position: absolute;
+      text-align: center;
+    }
+
+    .timer-digits {
+      font-size: 34px;
+      font-weight: 900;
+      letter-spacing: -1px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-status {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    /* Subtasks Checklist */
+    .steps-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .mini-progress {
+      height: 6px;
+      border-radius: 999px;
+      background: #ECEEFB;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .mini-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #F7F8FE;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .step-item.done {
+      background: #E9FBF5;
+      border-color: #B4F2DE;
+    }
+
+    .step-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 2px solid #C5CAE8;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-size: 13px;
+      font-weight: 900;
+      color: #fff;
+      transition: all 0.2s ease;
+    }
+
+    .step-item.done .step-check {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      transform: scale(1.06);
+    }
+
+    .step-text {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .step-item.done .step-text {
+      text-decoration: line-through;
+      color: #4D8B77;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:active { transform: scale(0.96); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--violet), var(--pink));
+      color: #fff;
+      box-shadow: 0 10px 22px rgba(108, 92, 231, 0.28);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #00C896, #00B4D8);
+      color: #fff;
+      box-shadow: 0 10px 22px rgba(0, 200, 150, 0.3);
+      grid-column: 1 / -1;
+    }
+
+    .btn-success.pulse {
+      animation: pulseGlow 1.5s infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 8px 20px rgba(0, 200, 150, 0.32); }
+      50% { box-shadow: 0 10px 30px rgba(0, 200, 150, 0.65); }
+    }
+
+    .btn-soft {
+      background: #F0F2FC;
+      color: var(--text);
+    }
+
+    /* Form & All Tasks */
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      background: #FAFBFD;
+    }
+
+    .input:focus {
+      border-color: var(--violet);
+      background: #fff;
+    }
+
+    .step-builder {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .draft-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .draft-step {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: #F4F5FE;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .draft-step button {
+      border: none;
+      background: transparent;
+      color: var(--pink);
+      font-weight: 800;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .task-list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 14px;
+      border-radius: 16px;
+      background: #FAFBFD;
+      border: 1.5px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .task-list-item.completed {
+      opacity: 0.6;
+      background: #F1FBF7;
+    }
+
+    .task-list-info h4 {
+      margin: 4px 0;
+      font-size: 15px;
+    }
+
+    .task-list-sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .mini-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      background: #ECEEFF;
+      color: var(--violet);
+    }
+
+    .mini-btn.del {
+      background: #FFEBEF;
+      color: var(--pink);
+    }
+
+    /* Empty state */
+    .empty {
+      text-align: center;
+      padding: 20px 10px;
+    }
+
+    .empty-emoji { font-size: 42px; margin-bottom: 8px; }
+    .empty p { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
+
+    /* Celebration Modal & Confetti */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    .celebrate-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(27, 29, 46, 0.55);
+      backdrop-filter: blur(8px);
+      display: none;
+      place-items: center;
+      padding: 20px;
+      z-index: 998;
+    }
+
+    .celebrate-overlay.show {
+      display: grid;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .celebrate-card {
+      width: 100%;
+      max-width: 360px;
+      background: #fff;
+      border-radius: 28px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.24);
+      animation: popIn 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+
+    .celebrate-badge {
+      width: 78px;
+      height: 78px;
+      margin: 0 auto 14px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #00C896, #FFE066);
+      display: grid;
+      place-items: center;
+      font-size: 40px;
+      box-shadow: 0 14px 28px rgba(0, 200, 150, 0.35);
+    }
+
+    .celebrate-card h2 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      font-weight: 900;
+    }
+
+    .celebrate-card p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.4;
+    }
+
+    .reward-chip {
+      display: inline-block;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(108, 92, 231, 0.12), rgba(255, 77, 121, 0.14));
+      color: var(--violet);
+      font-weight: 800;
+      font-size: 14px;
+      margin-bottom: 18px;
+    }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes popIn {
+      from { transform: scale(0.82); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">⚡</div>
+        <div>
+          <h1>Охотник за окнами</h1>
+          <p>Учёба в свободные минуты</p>
+        </div>
+      </div>
+      <button class="icon-btn" id="soundToggle" title="Звук награды">🔊</button>
+    </header>
+
+    <section class="stats-card">
+      <div class="stats-row">
+        <div class="stats-main"><span id="savedMinutes">0</span> <span>мин спасено</span></div>
+        <div class="streak-pill" id="streakBadge">🔥 0 подряд</div>
+      </div>
+      <div class="daily-bar-track">
+        <div class="daily-bar-fill" id="dailyBarFill"></div>
+      </div>
+      <div class="daily-bar-caption">
+        <span id="completedCount">Закрыто дел: 0</span>
+        <span>Цель дня: 60 мин</span>
+      </div>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="hunt">🎯 Подобрать дело</button>
+      <button class="tab-btn" data-tab="tasks">📋 Задачи (<span id="tasksCount">0</span>)</button>
+    </nav>
+
+    <!-- VIEW 1: WINDOW HUNTER -->
+    <main id="view-hunt" class="view active">
+      <section class="card">
+        <div class="section-label">Сколько у тебя свободного времени?</div>
+        <div class="window-controls">
+          <button class="step-btn" id="minus5">−5</button>
+          <div class="window-input-wrap">
+            <input type="number" id="windowNumber" class="window-input" min="5" max="120" value="20" />
+            <span class="window-unit">мин</span>
+          </div>
+          <button class="step-btn" id="plus5">+5</button>
+        </div>
+        <input type="range" id="windowSlider" min="5" max="90" step="1" value="20" />
+        <div class="quick-pills" id="quickPills">
+          <button class="pill" data-min="10">10 мин</button>
+          <button class="pill active" data-min="20">20 мин</button>
+          <button class="pill" data-min="35">35 мин</button>
+          <button class="pill" data-min="50">50 мин</button>
+        </div>
+      </section>
+
+      <section class="card" id="activeTaskCard"></section>
+    </main>
+
+    <!-- VIEW 2: ALL TASKS & BUILDER -->
+    <main id="view-tasks" class="view">
+      <section class="card">
+        <div class="section-label">Новая учебная задача</div>
+        <div class="field">
+          <label>Что нужно сделать?</label>
+          <input type="text" id="newTitle" class="input" placeholder="Например: Разобрать 1 билет по праву" />
+        </div>
+        <div class="btn-row" style="margin-bottom: 12px;">
+          <div class="field" style="margin:0;">
+            <label>Предмет</label>
+            <input type="text" id="newSubject" class="input" placeholder="Матан / Английский" />
+          </div>
+          <div class="field" style="margin:0;">
+            <label>Время (мин)</label>
+            <input type="number" id="newDuration" class="input" min="5" max="120" value="15" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Разбить на шаги (необязательно)</label>
+          <div class="step-builder">
+            <input type="text" id="draftStepInput" class="input" placeholder="Шаг, например: Выписать 3 формулы" />
+            <button class="btn btn-soft" id="addDraftStepBtn" type="button" style="padding: 0 16px;">+</button>
+          </div>
+          <div class="draft-steps" id="draftStepsList"></div>
+        </div>
+
+        <button class="btn btn-primary" id="saveTaskBtn" style="width: 100%;">Добавить задачу ✨</button>
+      </section>
+
+      <section class="card">
+        <div class="section-label">Все твои микро-задачи</div>
+        <div id="allTasksList"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- CELEBRATION OVERLAY -->
+  <div class="celebrate-overlay" id="celebrateOverlay">
+    <div class="celebrate-card">
+      <div class="celebrate-badge">🎉</div>
+      <h2 id="celebrateTitle">Окно поймано!</h2>
+      <p id="celebrateText">Отличный темп — ты превратил свободные минуты в реальный прогресс.</p>
+      <div class="reward-chip" id="celebrateReward">+20 мин в копилку</div>
+      <button class="btn btn-primary" id="nextTaskAfterWin" style="width: 100%;">Взяться за следующую →</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "window_hunter_v2_state";
+    const SUBJECT_COLORS = [
+      "linear-gradient(135deg, #6C5CE7, #A55EEA)",
+      "linear-gradient(135deg, #FF4D79, #FF7B54)",
+      "linear-gradient(135deg, #00B4D8, #00C896)",
+      "linear-gradient(135deg, #FF9F1C, #FF5E7E)",
+      "linear-gradient(135deg, #3A86FF, #6C5CE7)"
+    ];
+
+    const PRAISES = [
+      "Огонь! Ещё один учебный хвост закрыт.",
+      "Так держать! Маленькие окна делают большой результат.",
+      "Красиво! Мозг получил дозу дофамина за дело.",
+      "Мощный ритм — ты реально управляешь своим временем!"
+    ];
+
+    const DEFAULT_TASKS = [
+      {
+        id: "t1",
+        title: "Повторить 15 терминов и проверить себя",
+        subject: "Английский",
+        duration: 10,
+        completed: false,
+        steps: [
+          { id: "s1", text: "Пробежаться по карточкам за вчера", done: false },
+          { id: "s2", text: "Составить 3 своих предложения вслух", done: false },
+          { id: "s3", text: "Отметить 2 самых сложных слова", done: false }
+        ]
+      },
+      {
+        id: "t2",
+        title: "Решить 2 задачи из практики",
+        subject: "Математика",
+        duration: 20,
+        completed: false,
+        steps: [
+          { id: "s4", text: "Выписать нужные формулы на черновик", done: false },
+          { id: "s5", text: "Решить первую задачу до ответа", done: false },
+          { id: "s6", text: "Решить вторую и сверить знаки", done: false }
+        ]
+      },
+      {
+        id: "t3",
+        title: "Разобрать один экзаменационный билет",
+        subject: "История",
+        duration: 30,
+        completed: false,
+        steps: [
+          { id: "s7", text: "Прочитать конспект и выделить 3 главные даты", done: false },
+          { id: "s8", text: "Записать короткий план ответа из 4 пунктов", done: false },
+          { id: "s9", text: "Пересказать суть за 60 секунд без подглядывания", done: false }
+        ]
+      },
+      {
+        id: "t4",
+        title: "Собрать каркас введения курсовой",
+        subject: "Курсовая",
+        duration: 45,
+        completed: false,
+        steps: [
+          { id: "s10", text: "Сформулировать цель и объект работы", done: false },
+          { id: "s11", text: "Набросать 3 задачи исследования", done: false },
+          { id: "s12", text: "Подобрать 2 источника для ссылок", done: false }
+        ]
+      },
+      {
+        id: "t5",
+        title: "Привести в порядок конспект прошлой лекции",
+        subject: "Лекции",
+        duration: 15,
+        completed: false,
+        steps: [
+          { id: "s13", text: "Выделить цветом определения", done: false },
+          { id: "s14", text: "Выписать 1 непонятный вопрос преподавателю", done: false }
+        ]
+      }
+    ];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        windowMinutes: 20,
+        savedMinutes: 0,
+        completedCount: 0,
+        streak: 0,
+        soundEnabled: true,
+        tasks: DEFAULT_TASKS
+      };
+    }
+
+    let state = loadState();
+    let cycleIndex = 0;
+    let activeTaskId = null;
+    let draftSteps = [];
+    let timer = {
+      taskId: null,
+      totalSeconds: 0,
+      remainingSeconds: 0,
+      running: false,
+      intervalId: null
+    };
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[m]);
+    }
+
+    function getSubjectColor(subject) {
+      let hash = 0;
+      for (let i = 0; i < subject.length; i++) hash = subject.charCodeAt(i) + ((hash << 5) - hash);
+      return SUBJECT_COLORS[Math.abs(hash) % SUBJECT_COLORS.length];
+    }
+
+    function getMatchingTasks() {
+      return state.tasks
+        .filter(t => !t.completed && t.duration <= state.windowMinutes)
+        .sort((a, b) => b.duration - a.duration);
+    }
+
+    function getCurrentTask() {
+      const matching = getMatchingTasks();
+      if (!matching.length) return null;
+      if (activeTaskId) {
+        const pinned = matching.find(t => t.id === activeTaskId);
+        if (pinned) return pinned;
+      }
+      const chosen = matching[cycleIndex % matching.length];
+      activeTaskId = chosen.id;
+      return chosen;
+    }
+
+    function syncTimerToTask(task) {
+      if (!task) {
+        stopTimer();
+        timer.taskId = null;
+        return;
+      }
+      if (timer.taskId !== task.id) {
+        stopTimer();
+        timer.taskId = task.id;
+        timer.totalSeconds = task.duration * 60;
+        timer.remainingSeconds = task.duration * 60;
+      }
+    }
+
+    function stopTimer() {
+      timer.running = false;
+      if (timer.intervalId) {
+        clearInterval(timer.intervalId);
+        timer.intervalId = null;
+      }
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function updateTimerDOM() {
+      const digits = document.getElementById("timerDigits");
+      const status = document.getElementById("timerStatus");
+      const ring = document.getElementById("ringProgress");
+      const startBtn = document.getElementById("startPauseBtn");
+      if (!digits || !ring) return;
+
+      digits.textContent = formatTime(timer.remainingSeconds);
+      if (status) status.textContent = timer.running ? "Идёт фокус" : (timer.remainingSeconds < timer.totalSeconds ? "На паузе" : "Готов к старту");
+      if (startBtn) startBtn.textContent = timer.running ? "⏸ Пауза" : (timer.remainingSeconds < timer.totalSeconds ? "▶ Продолжить" : "▶ Начать фокус");
+
+      const circumference = 2 * Math.PI * 70;
+      const ratio = timer.totalSeconds > 0 ? timer.remainingSeconds / timer.totalSeconds : 1;
+      ring.style.strokeDasharray = circumference;
+      ring.style.strokeDashoffset = circumference * (1 - ratio);
+    }
+
+    function toggleTimer() {
+      if (timer.running) {
+        stopTimer();
+        updateTimerDOM();
+        return;
+      }
+      if (timer.remainingSeconds <= 0) timer.remainingSeconds = timer.totalSeconds;
+      timer.running = true;
+      updateTimerDOM();
+      timer.intervalId = setInterval(() => {
+        if (timer.remainingSeconds > 0) {
+          timer.remainingSeconds--;
+          updateTimerDOM();
+        } else {
+          stopTimer();
+          playSuccessChime();
+          const task = getCurrentTask();
+          if (task) completeTask(task.id);
+        }
+      }, 1000);
+    }
+
+    function resetTimer() {
+      stopTimer();
+      timer.remainingSeconds = timer.totalSeconds;
+      updateTimerDOM();
+    }
+
+    function playSuccessChime() {
+      if (!state.soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.14, ctx.currentTime + idx * 0.08 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.08 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.08);
+          osc.stop(ctx.currentTime + idx * 0.08 + 0.36);
+        });
+      } catch (e) {}
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById("confettiCanvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#6C5CE7", "#FF4D79", "#00C896", "#FFE066", "#00B4D8", "#FF9F1C"];
+      const particles = Array.from({ length: 85 }, () => ({
+        x: canvas.width / 2 + (Math.random() - 0.5) * 140,
+        y: canvas.height * 0.45,
+        vx: (Math.random() - 0.5) * 12,
+        vy: -Math.random() * 13 - 4,
+        size: Math.random() * 7 + 5,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 14,
+        life: 95
+      }));
+
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        particles.forEach(p => {
+          if (p.life <= 0) return;
+          alive = true;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.36;
+          p.rot += p.vrot;
+          p.life--;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.globalAlpha = Math.min(1, p.life / 25);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          ctx.restore();
+        });
+        if (alive) requestAnimationFrame(frame);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function completeTask(taskId) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task || task.completed) return;
+      stopTimer();
+      task.completed = true;
+      task.steps.forEach(s => s.done = true);
+      state.savedMinutes += task.duration;
+      state.completedCount += 1;
+      state.streak += 1;
+      activeTaskId = null;
+      saveState();
+
+      playSuccessChime();
+      launchConfetti();
+
+      document.getElementById("celebrateTitle").textContent = "Задача закрыта!";
+      document.getElementById("celebrateText").textContent = PRAISES[state.completedCount % PRAISES.length];
+      document.getElementById("celebrateReward").textContent = `+${task.duration} мин • Серия ${state.streak} 🔥`;
+      document.getElementById("celebrateOverlay").classList.add("show");
+      renderAll();
+    }
+
+    function renderStats() {
+      document.getElementById("savedMinutes").textContent = state.savedMinutes;
+      document.getElementById("completedCount").textContent = `Закрыто дел: ${state.completedCount}`;
+      document.getElementById("streakBadge").textContent = `🔥 ${state.streak} подряд`;
+      const pct = Math.min(100, Math.round((state.savedMinutes / 60) * 100));
+      document.getElementById("dailyBarFill").style.width = `${pct}%`;
+      document.getElementById("tasksCount").textContent = state.tasks.filter(t => !t.completed).length;
+      document.getElementById("soundToggle").textContent = state.soundEnabled ? "🔊" : "🔇";
+    }
+
+    function renderWindowControls() {
+      document.getElementById("windowNumber").value = state.windowMinutes;
+      document.getElementById("windowSlider").value = Math.min(90, Math.max(5, state.windowMinutes));
+      document.querySelectorAll("#quickPills .pill").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.min) === state.windowMinutes);
+      });
+    }
+
+    function renderActiveTask() {
+      const container = document.getElementById("activeTaskCard");
+      const matching = getMatchingTasks();
+      const task = getCurrentTask();
+      syncTimerToTask(task);
+
+      if (!task) {
+        container.innerHTML = `
+          <div class="empty">
+            <div class="empty-emoji">🌤️</div>
+            <h3 style="margin:0 0 6px;">На ${state.windowMinutes} мин задач пока нет</h3>
+            <p>Добавь короткую учебную задачу под это окно или увеличь доступное время.</p>
+            <button class="btn btn-primary" id="goCreateForWindow">Создать задачу на ${state.windowMinutes} мин</button>
+          </div>
+        `;
+        document.getElementById("goCreateForWindow").onclick = () => {
+          document.getElementById("newDuration").value = state.windowMinutes;
+          switchTab("tasks");
+          document.getElementById("newTitle").focus();
+        };
+        return;
+      }
+
+      const doneSteps = task.steps.filter(s => s.done).length;
+      const totalSteps = task.steps.length;
+      const allStepsDone = totalSteps > 0 && doneSteps === totalSteps;
+      const stepPct = totalSteps ? Math.round((doneSteps / totalSteps) * 100) : 0;
+
+      const stepsHtml = totalSteps ? `
+        <div class="steps-header">
+          <span>Шаги задачи</span>
+          <span>${doneSteps} из ${totalSteps}</span>
+        </div>
+        <div class="mini-progress">
+          <div class="mini-progress-fill" style="width:${stepPct}%"></div>
+        </div>
+        <div class="steps-list">
+          ${task.steps.map(step => `
+            <div class="step-item ${step.done ? "done" : ""}" data-step-id="${step.id}">
+              <div class="step-check">${step.done ? "✓" : ""}</div>
+              <div class="step-text">${escapeHtml(step.text)}</div>
+            </div>
+          `).join("")}
+        </div>
+      ` : "";
+
+      container.innerHTML = `
+        <div class="task-meta">
+          <span class="subject-badge" style="background:${getSubjectColor(task.subject)}">${escapeHtml(task.subject)}</span>
+          <span class="time-badge">⏱ ${task.duration} мин</span>
+        </div>
+        <h2 class="task-title">${escapeHtml(task.title)}</h2>
+
+        <div class="timer-box">
+          <div class="ring-wrap">
+            <svg class="ring-svg" viewBox="0 0 164 164">
+              <defs>
+                <linearGradient id="timerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#6C5CE7" />
+                  <stop offset="50%" stop-color="#FF4D79" />
+                  <stop offset="100%" stop-color="#FF9F1C" />
+                </linearGradient>
+              </defs>
+              <circle class="ring-bg" cx="82" cy="82" r="70" />
+              <circle class="ring-progress" id="ringProgress" cx="82" cy="82" r="70" />
+            </svg>
+            <div class="timer-display">
+              <div class="timer-digits" id="timerDigits"></div>
+              <div class="timer-status" id="timerStatus"></div>
+            </div>
+          </div>
+        </div>
+
+        ${stepsHtml}
+
+        <div class="btn-row">
+          <button class="btn btn-primary" id="startPauseBtn"></button>
+          <button class="btn btn-soft" id="nextOrResetBtn">${matching.length > 1 ? "🔀 Другую" : "↺ Сбросить"}</button>
+          <button class="btn btn-success ${allStepsDone ? "pulse" : ""}" id="finishTaskBtn">
+            ${allStepsDone ? "Все шаги готовы — завершить! 🎉" : "Выполнил! ✨"}
+          </button>
+        </div>
+      `;
+
+      updateTimerDOM();
+
+      document.getElementById("startPauseBtn").onclick = toggleTimer;
+      document.getElementById("finishTaskBtn").onclick = () => completeTask(task.id);
+      document.getElementById("nextOrResetBtn").onclick = () => {
+        if (matching.length > 1) {
+          cycleIndex = (cycleIndex + 1) % matching.length;
+          activeTaskId = matching[cycleIndex].id;
+          renderActiveTask();
+        } else {
+          resetTimer();
+        }
+      };
+
+      container.querySelectorAll(".step-item").forEach(el => {
+        el.onclick = () => {
+          const s = task.steps.find(item => item.id === el.dataset.stepId);
+          if (s) {
+            s.done = !s.done;
+            saveState();
+            renderActiveTask();
+          }
+        };
+      });
+    }
+
+    function renderDraftSteps() {
+      const box = document.getElementById("draftStepsList");
+      box.innerHTML = draftSteps.map((txt, idx) => `
+        <div class="draft-step">
+          <span>${idx + 1}. ${escapeHtml(txt)}</span>
+          <button type="button" data-idx="${idx}">×</button>
+        </div>
+      `).join("");
+      box.querySelectorAll("button").forEach(btn => {
+        btn.onclick = () => {
+          draftSteps.splice(Number(btn.dataset.idx), 1);
+          renderDraftSteps();
+        };
+      });
+    }
+
+    function renderAllTasks() {
+      const list = document.getElementById("allTasksList");
+      if (!state.tasks.length) {
+        list.innerHTML = `<p style="color:var(--muted);font-size:14px;">Список пуст — добавь первую учебную задачу выше.</p>`;
+        return;
+      }
+      list.innerHTML = state.tasks.map(t => `
+        <div class="task-list-item ${t.completed ? "completed" : ""}">
+          <div class="task-list-info">
+            <span class="subject-badge" style="background:${getSubjectColor(t.subject)};font-size:11px;padding:3px 9px;">${escapeHtml(t.subject)}</span>
+            <h4>${escapeHtml(t.title)}</h4>
+            <div class="task-list-sub">⏱ ${t.duration} мин • Шагов: ${t.steps.length} ${t.completed ? "• Выполнено ✓" : ""}</div>
+          </div>
+          <div class="mini-actions">
+            ${t.completed
+              ? `<button class="mini-btn" data-restore="${t.id}" title="Вернуть в работу">↺</button>`
+              : `<button class="mini-btn" data-pick="${t.id}" title="Открыть сейчас">▶</button>`
+            }
+            <button class="mini-btn del" data-del="${t.id}" title="Удалить">✕</button>
+          </div>
+        </div>
+      `).join("");
+
+      list.querySelectorAll("[data-pick]").forEach(btn => {
+        btn.onclick = () => {
+          const t = state.tasks.find(item => item.id === btn.dataset.pick);
+          if (t) {
+            if (state.windowMinutes < t.duration) state.windowMinutes = t.duration;
+            activeTaskId = t.id;
+            saveState();
+            switchTab("hunt");
+            renderAll();
+          }
+        };
+      });
+
+      list.querySelectorAll("[data-restore]").forEach(btn => {
+        btn.onclick = () => {
+          const t = state.tasks.find(item => item.id === btn.dataset.restore);
+          if (t) {
+            t.completed = false;
+            t.steps.forEach(s => s.done = false);
+            saveState();
+            renderAll();
+          }
+        };
+      });
+
+      list.querySelectorAll("[data-del]").forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.del;
+          state.tasks = state.tasks.filter(item => item.id !== id);
+          if (activeTaskId === id) activeTaskId = null;
+          saveState();
+          renderAll();
+        };
+      });
+    }
+
+    function setWindowMinutes(val) {
+      const clamped = Math.max(5, Math.min(120, Math.round(Number(val) || 5)));
+      state.windowMinutes = clamped;
+      cycleIndex = 0;
+      activeTaskId = null;
+      saveState();
+      renderWindowControls();
+      renderActiveTask();
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === `view-${tabName}`));
+    }
+
+    function renderAll() {
+      renderStats();
+      renderWindowControls();
+      renderActiveTask();
+      renderAllTasks();
+    }
+
+    // Event bindings
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.onclick = () => switchTab(btn.dataset.tab);
+    });
+
+    document.getElementById("windowSlider").oninput = e => setWindowMinutes(e.target.value);
+    document.getElementById("windowNumber").onchange = e => setWindowMinutes(e.target.value);
+    document.getElementById("minus5").onclick = () => setWindowMinutes(state.windowMinutes - 5);
+    document.getElementById("plus5").onclick = () => setWindowMinutes(state.windowMinutes + 5);
+    document.querySelectorAll("#quickPills .pill").forEach(btn => {
+      btn.onclick = () => setWindowMinutes(btn.dataset.min);
+    });
+
+    document.getElementById("soundToggle").onclick = () => {
+      state.soundEnabled = !state.soundEnabled;
+      saveState();
+      renderStats();
+    };
+
+    document.getElementById("addDraftStepBtn").onclick = () => {
+      const input = document.getElementById("draftStepInput");
+      const text = input.value.trim();
+      if (!text) return;
+      draftSteps.push(text);
+      input.value = "";
+      renderDraftSteps();
+      input.focus();
+    };
+
+    document.getElementById("draftStepInput").onkeydown = e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("addDraftStepBtn").click();
+      }
+    };
+
+    document.getElementById("saveTaskBtn").onclick = () => {
+      const title = document.getElementById("newTitle").value.trim();
+      if (!title) return;
+      const subject = document.getElementById("newSubject").value.trim() || "Учёба";
+      const duration = Math.max(5, Math.min(120, Number(document.getElementById("newDuration").value) || 15));
+
+      const newTask = {
+        id: "t_" + Date.now(),
+        title,
+        subject,
+        duration,
+        completed: false,
+        steps: draftSteps.map((txt, i) => ({ id: `s_${Date.now()}_${i}`, text: txt, done: false }))
+      };
+      state.tasks.unshift(newTask);
+      draftSteps = [];
+      document.getElementById("newTitle").value = "";
+      document.getElementById("newSubject").value = "";
+      document.getElementById("draftStepInput").value = "";
+      saveState();
+      renderDraftSteps();
+      renderAll();
+    };
+
+    document.getElementById("nextTaskAfterWin").onclick = () => {
+      document.getElementById("celebrateOverlay").classList.remove("show");
+      renderAll();
+    };
+
+    renderAll();
+  </script>
+</body>
+</html>
